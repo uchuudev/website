@@ -28,13 +28,22 @@ local environment, run:
 bun run deploy
 ```
 
+Branch previews use [Worker Previews](https://developers.cloudflare.com/workers/previews/).
+Preview settings live in the `previews` block of `wrangler.jsonc`; previews do
+not inherit top-level vars or bindings, so redefine any you add there. To create
+or update the Preview for the current git branch, run:
+
+```sh
+bun run deploy:preview # vite build && npx wrangler preview
+```
+
 For automatic deployments, import `uchuudev/website` from **Workers & Pages**
 in the Cloudflare dashboard and use these settings:
 
 - Production branch: `main`
 - Build command: `bun run build`
 - Deploy command: `bunx wrangler deploy`
-- Non-production deploy command: `bunx wrangler versions upload`
+- Preview builds: enabled, with Preview command `npx wrangler preview`
 - Root directory: `/`
 
 The Cloudflare Worker name must be `uchuu-website` to match `wrangler.jsonc`.
