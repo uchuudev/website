@@ -12,6 +12,16 @@ bun install
 bun run dev
 ```
 
+Production builds prerender `src/App.svelte` with `svelte/server` (see the
+`prerender` plugin in `vite.config.ts`) and inject the markup into
+`index.html`, so the page renders without JavaScript and the client hydrates
+it. Code that touches `window` or the DOM must run in `onMount`, not at the top
+level of a component or in `onDestroy`, because both also run during
+prerendering. The dev server skips prerendering and mounts client-side.
+
+Social preview tags live in `index.html`; the preview image and favicon are in
+`public/`.
+
 Create a production build and preview it locally with:
 
 ```sh

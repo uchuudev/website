@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, type Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import * as d3 from "d3";
 
   interface Props {
@@ -87,18 +87,21 @@
     cleanupShooting = createStars(svg, width, height);
   }
 
+  // onDestroy also runs during SSR, so browser-only teardown lives in onMount's cleanup.
   onMount(() => {
     handleResize();
     window.addEventListener("resize", handleResize);
-  });
 
-  onDestroy(() => {
-    window.removeEventListener("resize", handleResize);
-    cleanupShooting?.();
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      cleanupShooting?.();
+      cleanupShooting = null;
+    };
   });
 </script>
 
-<div class="absolute inset-0 z-1 overflow-x-hidden" style={`height: ${dimensions.height}px`}>
+<!-- Until measured on mount (and in the prerendered HTML), fall back to inset-0 sizing so content stays visible. -->
+<div class="absolute inset-0 z-1 overflow-x-hidden" style={dimensions.height > 0 ? `height: ${dimensions.height}px` : undefined}>
   <svg bind:this={svgRef} {...{ width: dimensions.width, height: dimensions.height }} class="absolute inset-0" />
   <div class="relative z-10 overflow-x-hidden">
     {@render children?.()}
