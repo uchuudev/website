@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0f0f1a"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="32" cy="32" r="5" fill="#fafaf9"/>
+  <circle cx="46.1" cy="17.9" r="6" fill="#facc15" stroke="#fff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <circle cx="17" cy="45" r="3.5" fill="#38bdf8"/>
+  <circle cx="12" cy="13" r="1.2" fill="#fff" opacity="0.8"/>
+  <circle cx="54" cy="52" r="1" fill="#fff" opacity="0.6"/>
+</svg>
