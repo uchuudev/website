@@ -1,0 +1,87 @@
+import { beforeAll, describe, expect, test } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// Checks the output of `bun run build`; run the build before `bun run test`.
+const DIST = join(import.meta.dir, "..", "dist");
+const CLIENT = join(DIST, "client");
+const INDEX_HTML = join(CLIENT, "index.html");
+const WORKER_CONFIG = join(DIST, "uchuu_website", "wrangler.json");
+
+let html = "";
+
+function metaContent(key: string): string | undefined {
+  const pattern = new RegExp(`<meta\\s+(?:property|name)="${key.replace(/[.:]/g, "\\$&")}"\\s+content="([^"]*)"`);
+  return html.match(pattern)?.[1];
+}
+
+beforeAll(() => {
+  if (!existsSync(INDEX_HTML)) {
+    throw new Error(`${INDEX_HTML} not found; run \`bun run build\` before \`bun run test\`.`);
+  }
+  html = readFileSync(INDEX_HTML, "utf8");
+});
+
+describe("prerendered landing page", () => {
+  test("build outlets were replaced", () => {
+    expect(html).not.toContain("<!--app-head-->");
+    expect(html).not.toContain("<!--app-html-->");
+  });
+
+  test("#root contains the server-rendered landing markup", () => {
+    const root = html.match(/<div id="root">([\s\S]*)<\/div>\s*<\/body>/)?.[1] ?? "";
+
+    expect(root).toContain('<h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>');
+    expect(root).toContain('<a href="https://tomo.uchuu.dev"');
+    expect(root).toContain(">Missions</h3>");
+    expect(root).toContain(">Coming Soon</h4>");
+  });
+
+  test("client bundle is linked for hydration", () => {
+    expect(html).toMatch(/<script type="module" crossorigin src="\/assets\/[^"]+\.js"><\/script>/);
+  });
+});
+
+describe("social preview meta", () => {
+  test("og:title is set", () => {
+    expect(metaContent("og:title")).toBe("Uchuu (宇宙)");
+  });
+
+  test("twitter:card uses the large image card", () => {
+    expect(metaContent("twitter:card")).toBe("summary_large_image");
+  });
+
+  test("og:image is an absolute URL to a PNG in the build output with the declared size", () => {
+    const image = metaContent("og:image");
+    expect(image).toBeDefined();
+
+    const url = new URL(image!);
+    expect(url.protocol).toBe("https:");
+    expect(url.hostname).toBe("www.uchuu.dev");
+
+    const file = join(CLIENT, decodeURIComponent(url.pathname));
+    expect(existsSync(file)).toBe(true);
+
+    // PNG signature, then the IHDR chunk's big-endian width and height.
+    const png = readFileSync(file);
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    expect(String(png.readUInt32BE(16))).toBe(metaContent("og:image:width")!);
+    expect(String(png.readUInt32BE(20))).toBe(metaContent("og:image:height")!);
+  });
+
+  test("twitter:image matches og:image", () => {
+    expect(metaContent("twitter:image")).toBe(metaContent("og:image")!);
+  });
+});
+
+describe("generated Worker config", () => {
+  test("worker runs first and unknown paths fall back to index.html", () => {
+    const config = JSON.parse(readFileSync(WORKER_CONFIG, "utf8"));
+
+    expect(config.assets).toMatchObject({
+      binding: "ASSETS",
+      not_found_handling: "single-page-application",
+      run_worker_first: true,
+    });
+  });
+});
