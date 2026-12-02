@@ -29,6 +29,19 @@ bun run build
 bun run preview
 ```
 
+Run the tests with:
+
+```sh
+bun run build
+bun run test
+```
+
+`tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
+`ASSETS` binding. `tests/build-output.test.ts` checks `dist/`: the prerendered
+landing markup, the social preview tags, the `og:image` file, and the SPA
+fallback in the generated Worker config. Run `bun run build` first, or that
+file fails (or checks a stale build).
+
 ## Cloudflare deployment
 
 The Worker is configured in `wrangler.jsonc`. To deploy from an authenticated
