@@ -29,3 +29,6 @@ dist-ssr
 
 # wrangler
 .wrangler
+
+# svelte-check
+.svelte-check

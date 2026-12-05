@@ -29,6 +29,12 @@ bun run build
 bun run preview
 ```
 
+Type-check the Svelte components and TypeScript in `src` with:
+
+```sh
+bun run check
+```
+
 Run the tests with:
 
 ```sh
