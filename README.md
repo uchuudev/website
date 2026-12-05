@@ -5,7 +5,7 @@ assets on Cloudflare Workers.
 
 ## Development
 
-This repository uses Bun 1.3.0.
+This repository uses Bun 1.4.5.
 
 ```sh
 bun install

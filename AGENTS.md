@@ -1,5 +1,5 @@
 # AGENTS.md
-- Repo uses Bun 1.3.0; sync deps with `bun install`.
+- Repo uses Bun 1.4.5; sync deps with `bun install`.
 - Dev server: `bun run dev`; production build: `bun run build`; preview: `bun run preview`.
 - No lint or test scripts yet—coordinate before adding new tooling.
 - When tests exist prefer `bun test`; run one file via `bun test path/to/spec.ts`.
