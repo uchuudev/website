@@ -27,6 +27,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - run: bun run check
+
       - run: bun run build
 
       # The tests in tests/ read dist/, so they must run after the build.
