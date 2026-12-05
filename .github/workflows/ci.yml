@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Vite's bin runs on Node, so pin it to the major used locally.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Bun version comes from `packageManager` in package.json.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run check
+
+      - run: bun run build
+
+      # The tests in tests/ read dist/, so they must run after the build.
+      - run: bun run test
