@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Checks the output of `bun run build`; run the build before `bun run test`.
@@ -39,6 +39,17 @@ describe("prerendered landing page", () => {
 
   test("client bundle is linked for hydration", () => {
     expect(html).toMatch(/<script type="module" crossorigin src="\/assets\/[^"]+\.js"><\/script>/);
+  });
+});
+
+describe("reduced motion", () => {
+  test("client bundle checks prefers-reduced-motion", () => {
+    const assets = join(CLIENT, "assets");
+    const bundles = readdirSync(assets).filter(name => name.endsWith(".js"));
+    expect(bundles.length).toBeGreaterThan(0);
+
+    const js = bundles.map(name => readFileSync(join(assets, name), "utf8")).join("\n");
+    expect(js).toContain("(prefers-reduced-motion: reduce)");
   });
 });
 

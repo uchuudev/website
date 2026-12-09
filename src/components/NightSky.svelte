@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
   import * as d3 from "d3";
+  import { watchReducedMotion } from "../lib/reducedMotion";
 
   interface Props {
     children?: Snippet<[]>;
@@ -11,8 +12,9 @@
   let svgRef: SVGSVGElement | null = null;
   let dimensions = $state({ width: 0, height: 0 });
   let cleanupShooting: (() => void) | null = null;
+  let reduceMotion = false;
 
-  function createStars(svg: d3.Selection<SVGSVGElement, unknown, null, undefined>, width: number, height: number) {
+  function createStars(svg: d3.Selection<SVGSVGElement, unknown, null, undefined>, width: number, height: number, animate: boolean) {
     const defs = svg.append("defs");
     const gradient = defs.append("radialGradient").attr("id", "skyGradient").attr("cx", "50%").attr("cy", "50%").attr("r", "70%");
     gradient.append("stop").attr("offset", "0%").attr("stop-color", "#1a1a2e").attr("stop-opacity", 1);
@@ -32,6 +34,14 @@
     const starGroups = svg.selectAll(".star").data(stars).enter().append("g").attr("class", "star").attr("transform", d => `translate(${d.x}, ${d.y})`);
     starGroups.append("circle").attr("r", d => d.radius).attr("fill", "white").attr("opacity", d => d.brightness);
     starGroups.append("circle").attr("r", d => d.radius * 2).attr("fill", "white").attr("opacity", d => d.brightness * 0.1);
+
+    const clearSvg = () => {
+      svg.selectAll("*").interrupt();
+      svg.selectAll("*").remove();
+    };
+
+    // Reduced motion: keep the static star field, skip twinkling and shooting stars.
+    if (!animate) return clearSvg;
 
     starGroups.select("circle").transition().duration(2500 + Math.random() * 1500).ease(d3.easeSinInOut).attr("opacity", () => Math.random() * 0.8 + 0.2)
       .on("end", function repeat() {
@@ -71,8 +81,7 @@
         timeoutId = null;
       }
       shootingStarActive = false;
-      svg.selectAll("*").interrupt();
-      svg.selectAll("*").remove();
+      clearSvg();
     };
   }
 
@@ -84,15 +93,20 @@
 
     const svg = d3.select(svgRef);
     cleanupShooting?.();
-    cleanupShooting = createStars(svg, width, height);
+    cleanupShooting = createStars(svg, width, height, !reduceMotion);
   }
 
   // onDestroy also runs during SSR, so browser-only teardown lives in onMount's cleanup.
   onMount(() => {
-    handleResize();
+    // Calls back immediately with the current preference, which draws the first frame.
+    const stopWatchingMotion = watchReducedMotion(reduce => {
+      reduceMotion = reduce;
+      handleResize();
+    });
     window.addEventListener("resize", handleResize);
 
     return () => {
+      stopWatchingMotion();
       window.removeEventListener("resize", handleResize);
       cleanupShooting?.();
       cleanupShooting = null;

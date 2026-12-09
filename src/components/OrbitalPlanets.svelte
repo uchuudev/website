@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onDestroy, onMount, type Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import * as d3 from "d3";
+  import { watchReducedMotion } from "../lib/reducedMotion";
 
   interface Props {
     contentWidth?: number;
@@ -12,6 +13,7 @@
 
   let svgRef: SVGSVGElement | null = null;
   let animationId: number | null = null;
+  let reduceMotion = false;
 
   function createOrbitalSystem() {
     if (!svgRef || contentWidth <= 0 || contentHeight <= 0) return;
@@ -44,17 +46,26 @@
     planetGroups.append("circle").attr("r", d => d.radius * 2.5).attr("fill", d => d.color).attr("opacity", 0.3).attr("filter", "blur(3px)");
     planetGroups.append("circle").attr("r", d => d.radius).attr("fill", d => d.color).attr("stroke", "rgba(255, 255, 255, 0.8)").attr("stroke-width", 1);
 
-    let startTime: number | null = null;
-    const animate = (timestamp: number) => {
-      if (!svgRef) return;
-      if (startTime === null) startTime = timestamp;
-      const elapsed = (timestamp - startTime) * 0.001;
+    const placePlanets = (elapsed: number) => {
       planetGroups.attr("transform", d => {
         const angle = d.startAngle + elapsed * d.speed;
         const x = centerX + Math.cos(angle) * d.orbitRadius;
         const y = centerY + Math.sin(angle) * d.orbitRadius;
         return `translate(${x}, ${y})`;
       });
+    };
+
+    // Reduced motion: one static frame with the planets at their start angles (a quarter turn apart).
+    if (reduceMotion) {
+      placePlanets(0);
+      return;
+    }
+
+    let startTime: number | null = null;
+    const animate = (timestamp: number) => {
+      if (!svgRef) return;
+      if (startTime === null) startTime = timestamp;
+      placePlanets((timestamp - startTime) * 0.001);
       animationId = window.requestAnimationFrame(animate);
     };
 
@@ -69,20 +80,26 @@
     createOrbitalSystem();
   }
 
+  // onDestroy also runs during SSR, so browser-only teardown lives in onMount's cleanup.
   onMount(() => {
-    createOrbitalSystem();
-  });
+    // Calls back immediately with the current preference; reset() redraws (or no-ops until sized).
+    const stopWatchingMotion = watchReducedMotion(reduce => {
+      reduceMotion = reduce;
+      reset();
+    });
 
-  onDestroy(() => {
-    if (animationId !== null) {
-      window.cancelAnimationFrame(animationId);
-      animationId = null;
-    }
-    if (svgRef) {
-      const svg = d3.select(svgRef);
-      svg.selectAll("*").interrupt();
-      svg.selectAll("*").remove();
-    }
+    return () => {
+      stopWatchingMotion();
+      if (animationId !== null) {
+        window.cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      if (svgRef) {
+        const svg = d3.select(svgRef);
+        svg.selectAll("*").interrupt();
+        svg.selectAll("*").remove();
+      }
+    };
   });
 
   $effect(() => {
