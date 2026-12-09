@@ -1,13 +1,10 @@
-# In progress / known state (9 Dec 2026, confirmed by survey)
+# In progress / known state (9 Dec 2026 ~08:15 UTC, verified)
 
-- No open PRs. main = 8e6bec6 (merge of #18), main checkout clean and in sync, only worktree is the main checkout (no leftover worktrees). CI green (last 5 runs).
-- PR history: #4 closed (old "React + V2"), #8 deps (Vite 8, TS 7) merged, #9 Effect study closed, #10 prerender + social meta merged, #11 worker smoke tests merged, #16 CI, #17 svelte-check, #18 bun@1.4.5 all merged (autonomous, 5 Dec).
-- Issues: only #12 open (size:large, planning): showcase projects on the site, no private-repo or tailnet links. Needs Thomas's planning, probably after the aminyan.dev -> uchuu.dev move (uchuudev/issues#1). Do not start it. #13/#14/#15 closed.
+- No open PRs. main = 2b905cf (merge of #19, reduced-motion). Main checkout clean, in sync, on main; only the main worktree exists. CI green (#19 push passed in 14 s). Cloudflare Workers Builds check on 2b905cf succeeded; live www.uchuu.dev serves the new build (JS identical to a local build, contains the prefers-reduced-motion code); uchuu.dev -> 308 -> www (so the Worker redirect is 308).
+- PR history: #4 closed (old "React + V2"), #8 deps merged, #9 Effect study closed, #10 prerender + social meta merged, #11 worker smoke tests merged, #16 CI, #17 svelte-check, #18 bun@1.4.5 (autonomous, 5 Dec), #19 respect prefers-reduced-motion (my proposal at Thomas's request via Main, branch tm/respect-reduced-motion, merged by Thomas 9 Dec 07:51 UTC). Tests now 19.
+- Issues: only #12 open (size:large, planning): showcase projects, no private-repo/tailnet links. Needs Thomas's planning, probably after the aminyan.dev -> uchuu.dev move (uchuudev/issues#1). Do not start it.
 - The landing page still says "Missions: Coming Soon".
-- Housekeeping, low priority (all merged into main):
-  - Local branches: t3code/update-packages, tm/add-ci-build-test-workflow, tm/add-svelte-check-script, tm/bump-bun-packagemanager-version, tm/prerender-landing-social-meta, tm/placeholder, tm/placeholder-1.
-  - Remote branches: autonomous/worker-smoke-test, tm/add-ci-build-test-workflow, tm/add-svelte-check-script, tm/bump-bun-packagemanager-version (kept on purpose, auto-delete off).
-  - Local `dist/` in the main checkout is from 7 Aug (stale): rebuild before running `bun run test` there. `.wrangler/` is in the checkout (gitignored).
-- Unknown, needs Thomas or the Cloudflare dashboard: whether Workers Builds is connected with the README settings, Worker Previews switched on (a preview comment appeared on PR #10, so probably), leftover preview deployments (e.g. for deleted branch tm/prerender-landing-social-meta), whether the legacy Vercel DNS records were removed. Dashboard/DNS is Perlica's/Thomas's.
-- Autonomous work is paused: start nothing new unless Thomas/Main ask.
-- Survey thread mcp:9abd4a2f-... finished; no live threads on this project.
+- Housekeeping, low priority: stale local branches, all merged (safe to `git branch -d`): t3code/update-packages, tm/add-ci-build-test-workflow, tm/add-svelte-check-script, tm/bump-bun-packagemanager-version, tm/prerender-landing-social-meta; plus tm/placeholder and tm/placeholder-1 (no PR, old thread placeholders). Remote branches are kept on purpose (auto-delete off). Build output now goes to `dist/client/`; an old ignored `dist/index.html` from the earlier layout is still on miina (harmless).
+- Unknown, needs Thomas or the Cloudflare dashboard: leftover preview deployments (e.g. for deleted branch tm/prerender-landing-social-meta), whether legacy Vercel DNS records were removed. Dashboard/DNS is Perlica's/Thomas's. Cloudflare commit-statuses API shows nothing (only check runs), so `pr_merge` readiness relies on check runs.
+- Autonomous work is paused: start nothing new unless Thomas/Main ask. When Thomas asks for "spare quota" proposals: one small PR, not merged, report PR link + reason to Main (done once: #19).
+- No live threads on this project.
