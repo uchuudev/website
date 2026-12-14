@@ -46,7 +46,7 @@ describe("pass-through to static assets", () => {
     ["social preview image", "https://www.uchuu.dev/og-image.png"],
     ["hashed bundle", "https://www.uchuu.dev/assets/index-abc123.js"],
     // The worker has no SPA logic of its own: unknown paths go to ASSETS too, and
-    // `not_found_handling: "single-page-application"` (checked in build-output.test.ts)
+    // `notFoundHandling: "single-page-application"` in cloudflare.config.ts (checked in build-output.test.ts)
     // makes ASSETS answer them with index.html.
     ["unknown path (SPA fallback)", "https://www.uchuu.dev/missions/does-not-exist"],
     ["Worker Preview hostname", "https://feature-branch-uchuu-website.example.workers.dev/"],

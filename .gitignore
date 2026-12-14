@@ -32,3 +32,6 @@ dist-ssr
 
 # svelte-check
 .svelte-check
+
+# cf build output and generated types
+.cloudflare/

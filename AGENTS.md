@@ -16,7 +16,7 @@
 - Guard DOM-dependent logic with null checks before accessing properties.
 - Tailwind utility classes drive layout; keep global CSS limited to `src/index.css`.
 - Avoid introducing default exports in utilities; prefer named functions.
-- Environment tweaks live in `vite.config.ts`; extend plugins sparingly and sort imports.
+- Environment tweaks live in `vite.config.ts`; Worker settings (name, routes, assets) live in `cloudflare.config.ts` for the `cf` CLI; extend plugins sparingly and sort imports.
 - No Cursor or Copilot instruction files currently exist; nothing additional to inherit.
 
 --

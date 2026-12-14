@@ -3,10 +3,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Checks the output of `bun run build`; run the build before `bun run test`.
-const DIST = join(import.meta.dir, "..", "dist");
-const CLIENT = join(DIST, "client");
+const OUTPUT = join(import.meta.dir, "..", ".cloudflare", "output", "v1", "workers", "default");
+const CLIENT = join(OUTPUT, "assets");
 const INDEX_HTML = join(CLIENT, "index.html");
-const WORKER_CONFIG = join(DIST, "uchuu_website", "wrangler.json");
+const WORKER_CONFIG = join(OUTPUT, "worker.config.json");
 
 let html = "";
 
@@ -90,9 +90,21 @@ describe("generated Worker config", () => {
     const config = JSON.parse(readFileSync(WORKER_CONFIG, "utf8"));
 
     expect(config.assets).toMatchObject({
-      binding: "ASSETS",
-      not_found_handling: "single-page-application",
-      run_worker_first: true,
+      notFoundHandling: "single-page-application",
+      runWorkerFirst: true,
     });
+    expect(config.env.ASSETS).toEqual({ type: "assets" });
+  });
+
+  test("Worker name, routes and workers.dev settings match production", () => {
+    const config = JSON.parse(readFileSync(WORKER_CONFIG, "utf8"));
+
+    expect(config.name).toBe("uchuu-website");
+    expect(config.workersDev).toBe(false);
+    expect(config.previewUrls).toBe(true);
+    expect(config.triggers).toEqual([
+      { type: "fetch", pattern: "uchuu.dev/*", zone: "uchuu.dev" },
+      { type: "fetch", pattern: "www.uchuu.dev/*", zone: "uchuu.dev" },
+    ]);
   });
 });
