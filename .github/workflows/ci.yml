@@ -31,5 +31,5 @@ jobs:
 
       - run: bun run build
 
-      # The tests in tests/ read dist/, so they must run after the build.
+      # The tests in tests/ read .cloudflare/output/, so they must run after the build.
       - run: bun run test

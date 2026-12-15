@@ -43,27 +43,29 @@ bun run test
 ```
 
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
-`ASSETS` binding. `tests/build-output.test.ts` checks `dist/`: the prerendered
+`ASSETS` binding. `tests/build-output.test.ts` checks `.cloudflare/output/`: the prerendered
 landing markup, the social preview tags, the `og:image` file, and the SPA
 fallback in the generated Worker config. Run `bun run build` first, or that
 file fails (or checks a stale build).
 
 ## Cloudflare deployment
 
-The Worker is configured in `wrangler.jsonc`. To deploy from an authenticated
-local environment, run:
+The Worker is configured in `cloudflare.config.ts` and deployed with the
+[`cf` CLI](https://developers.cloudflare.com/cf/) (installed as a
+devDependency). `bun run build` writes Cloudflare Build Output to
+`.cloudflare/output/`. To deploy from an authenticated environment, run:
 
 ```sh
-bun run deploy
+bun run deploy # cf deploy, which builds and deploys
 ```
 
 Branch previews use [Worker Previews](https://developers.cloudflare.com/workers/previews/).
-Preview settings live in the `previews` block of `wrangler.jsonc`; previews do
-not inherit top-level vars or bindings, so redefine any you add there. To create
-or update the Preview for the current git branch, run:
+Preview settings are the `ctx.isPreview` branch of `cloudflare.config.ts`;
+Previews get no production routes, and any vars or bindings Previews need must
+be added there. To create or update the Preview for the current git branch, run:
 
 ```sh
-bun run deploy:preview # vite build && npx wrangler preview
+bun run deploy:preview # cf previews deploy
 ```
 
 For automatic deployments, import `uchuudev/website` from **Workers & Pages**
@@ -71,10 +73,13 @@ in the Cloudflare dashboard and use these settings:
 
 - Production branch: `main`
 - Build command: `bun run build`
-- Deploy command: `bunx wrangler deploy`
-- Preview builds: enabled, with Preview command `npx wrangler preview`
+- Deploy command: `bun run deploy`
+- Preview builds: enabled, with Preview command `bun run deploy:preview`
 - Root directory: `/`
 
-The Cloudflare Worker name must be `uchuu-website` to match `wrangler.jsonc`.
-The same file routes both production hostnames to the Worker; requests to
-`uchuu.dev` are permanently redirected to `www.uchuu.dev` by `src/worker.ts`.
+Note: `cf` needs Node.js 22.23+, 24.22+ or 26.12+.
+
+The Cloudflare Worker name must be `uchuu-website` to match
+`cloudflare.config.ts`. The same file routes both production hostnames to the
+Worker; requests to `uchuu.dev` are permanently redirected to `www.uchuu.dev`
+by `src/worker.ts`.
