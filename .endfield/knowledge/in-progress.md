@@ -1,4 +1,4 @@
-# In progress / known state (15 Dec 2026)
+# In progress / known state (18 Dec 2026)
 
 - main = a307ee6 (merge of #20, cf CLI migration). CI (Blacksmith) green, Workers Builds production build succeeded ~1 min after the merge, live site verified (hashed assets match a local build, uchuu.dev -> 308 -> www, `/nope` serves index). Main checkout on miina clean and pulled; only the main worktree exists. Tests: 20.
 - NO OPEN PRs. #20 (DeepSeek cf migration, $1.978) merged 15 Dec by me after a green preview build; #21 (kimi duplicate) closed; both worktrees and local branches removed. Remote branches tm/migrate-to-cf-cli and tm/migrate-to-cf-cli-deepseek kept on purpose (auto-delete off).
@@ -10,5 +10,5 @@
 - Site look (for briefs): gradient #1a1a2e -> #0f0f1a, text stone-50, planet accents #facc15 / #7c3aed / #4ade80 / #38bdf8, system fonts (monospace page, sans hero), minimal calm night sky. "Missions: Coming Soon" is bare text. The `text-md` class on the Github link section does nothing.
 - Housekeeping, low priority: stale merged local branches (safe `git branch -d`): t3code/update-packages, tm/add-ci-build-test-workflow, tm/add-svelte-check-script, tm/bump-bun-packagemanager-version, tm/prerender-landing-social-meta, tm/placeholder, tm/placeholder-1. Remote branches kept on purpose.
 - Unknown, needs Thomas/Cloudflare dashboard: leftover preview deployments, whether legacy Vercel DNS records were removed (Perlica's/Thomas's).
-- AUTONOMOUS WORK IS ON (Thomas, 9 Dec). A backlog nudge is the go-ahead to start one suitable issue (autonomous label, size small/medium) in a worktree thread ending in a PR; say why first. Bug fixes merge on green CI; improvements/visible changes wait for Thomas. Large/planning issues stay his. If the backlog has only #12, do nothing.
+- AUTONOMOUS WORK IS ON (Thomas, 9 Dec; paused for a while, switched back ON 18 Dec: "the autonomous work can be enabled again"). A backlog nudge is the go-ahead to start one suitable issue (autonomous label, size small/medium) in a worktree thread ending in a PR; say why first. Bug fixes merge on green CI; improvements/visible changes wait for Thomas. Large/planning issues stay his. Swarm, Blacksmith and merge rules still apply (see how-thomas-wants-it). If the backlog has only #12, do nothing.
 - No live threads on this project.
