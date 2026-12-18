@@ -34,7 +34,7 @@ describe("prerendered landing page", () => {
     expect(root).toContain('<h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>');
     expect(root).toContain('<a href="https://tomo.uchuu.dev"');
     expect(root).toContain(">Missions</h3>");
-    expect(root).toContain(">Coming Soon</h4>");
+    expect(root).not.toContain("Coming Soon");
   });
 
   test("client bundle is linked for hydration", () => {
@@ -56,6 +56,15 @@ describe("reduced motion", () => {
 describe("social preview meta", () => {
   test("og:title is set", () => {
     expect(metaContent("og:title")).toBe("Uchuu (宇宙)");
+  });
+
+  test("description, og:description and twitter:description name the missions", () => {
+    const expected = "Uchuu (宇宙): projects from thomas &amp; friends: Endfield, Finance, AI Dashboard, Darts, Timetree and Topic-Stream.";
+
+    expect(metaContent("description")).toBe(expected);
+    expect(metaContent("og:description")).toBe(expected);
+    expect(metaContent("twitter:description")).toBe(expected);
+    expect(html.toLowerCase()).not.toContain("coming soon");
   });
 
   test("twitter:card uses the large image card", () => {

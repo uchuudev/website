@@ -45,8 +45,11 @@ bun run test
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
 `ASSETS` binding. `tests/build-output.test.ts` checks `.cloudflare/output/`: the prerendered
 landing markup, the social preview tags, the `og:image` file, and the SPA
-fallback in the generated Worker config. Run `bun run build` first, or that
-file fails (or checks a stale build).
+fallback in the generated Worker config. `tests/missions.test.ts` checks the
+prerendered Missions section against `src/data/missions.ts`: names and images in
+order, 1600x900 WebP files, and no links to private repos, tailnet hosts or
+`*.vercel.app`. Run `bun run build` first, or those files fail (or check a stale
+build).
 
 ## Cloudflare deployment
 
