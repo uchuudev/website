@@ -7,17 +7,17 @@
 - Don't wait for the aminyan.dev -> uchuu.dev move (uchuudev/issues#1, still open and unplanned).
 - Descriptions: one plain sentence per project, drafted by the thread from the repos/notes (no invented facts), edited by Thomas. Known repo descriptions: topic-stream "Gather the context and topics of a currently running livestream"; others empty. Timetree = TimeTree calendar -> ICS (timetree-to-ics).
 - Repo homepage of uchuudev/website was set to https://www.uchuu.dev (done 18 Dec). Other repos' homepages (setlog, timetree, busy-calendar: stale `*.vercel.app`) belong to their own Bots.
-- Images: Thomas picked ALL SIX Dusk drafts as they are (18 Dec): Endfield media_025669ad481b95e5 (station, purple/blue orbs), Finance media_6ba7aee9a595d93d (green piggy-bank planet), AI Dashboard media_31361e7c27fdb71c (dome craft, glowing screen), Darts media_50ec37a4565b5c50 (dartboard planet, yellow dart), Timetree media_3b5ebe0edd406b70 (ringed sky-blue planet, clock ticks), Topic-Stream media_219ac34d9a292596 (purple comet with speech bubbles). Upscaled from 1024px; no redos unless they look soft. Thomas wants them to BLEND into the page background.
+- Images: Thomas picked ALL SIX Dusk drafts as they are (18 Dec). Upscaled from 1024px; no redos unless they look soft. Thomas wants them to BLEND into the page background. Dusk delivered the six 1600x900 webp files (endfield, finance, ai-dashboard, darts, timetree, topic-stream) in `/home/thomas/.t3/worktrees/media-lab/studio/gens/showcase-final/inputs/`. Edge notes from Dusk: five have darker, more saturated indigo/violet edges than #1a1a2e (a soft fade hides them); AI Dashboard has a lighter mid-navy lower third (~#2a3a66) and a faint right-side glow, so it needs a stronger bottom/right fade. Dusk can redo AI Dashboard with a darker bottom for ~$0.04 (spending: ask Thomas first).
 
 ## Design
-- Data file `src/data/missions.ts` (typed: name, one-line description, image, optional public link, status); page renders from it, prerendered like the rest.
-- Replaces the "Missions: Coming Soon" text in `src/App.svelte` (section `max-w-screen-md mx-auto p-4`, ~736px usable). A card per mission: 16:9 image on top, name in monospace, short description. Stacked on mobile, 2-up on wider screens. No "Coming Soon" card. Keep the look: gradient #1a1a2e -> #0f0f1a, stone-50 text, one planet accent per card (#facc15 / #7c3aed / #4ade80 / #38bdf8).
-- Blending: cards have no border or background; the image edges dissolve into the page with a CSS `mask-image` (linear/radial gradient fade to transparent on the edges), because the page is a vertical gradient with a starfield and a hard-edged image would show as a box. Check on the preview at the top and bottom of the page.
-- Images: Dusk's text-free 1600x900 webp in `public/missions/` (endfield, finance, ai-dashboard, darts, timetree, topic-stream .webp), `<img>` with alt text, `loading="lazy"`, width/height set (no layout shift).
-- Tests: build-output test checks every mission is rendered in the built page and that no link points at a private repo, a tailnet URL or `*.vercel.app`; nothing animated in cards (reduced motion).
-- Update og/description text ("Missions coming soon") in `index.html` once the section is live; ask Thomas for wording.
-- PR `Closes uchuudev/website#12`, with preview screenshots (mobile and desktop); visible change: NOT merged until Thomas looks.
+- Data file `src/data/missions.ts` (typed: name, one-line description, image, optional public link, accent colour, optional edge-fade strength); page renders from it, prerendered like the rest.
+- Replaces the "Missions: Coming Soon" text in `src/App.svelte` (section `max-w-screen-md mx-auto p-4`, ~736px usable). A card per mission: 16:9 image on top, name in monospace, short description. Stacked on mobile, 2-up from `md`. No "Coming Soon" card. Keep the look: gradient #1a1a2e -> #0f0f1a, stone-50 text, one planet accent per card (#facc15 / #7c3aed / #4ade80 / #38bdf8).
+- Blending: cards have no border or background; the image edges dissolve into the page with a CSS `mask-image`, because the page is a vertical gradient with a starfield and a hard-edged image would show as a box. Check on the preview at the top and bottom of the page.
+- Images in `public/missions/`, `<img>` with alt text, `loading="lazy"`, width/height set.
+- Tests: build-output test checks the six missions render in order and that no link points at a private repo, tailnet URL or `*.vercel.app`; images exist at 1600x900.
+- `index.html` og description still says "Missions coming soon": the PR proposes new wording, Thomas approves it, then change.
+- PR `Closes uchuudev/website#12`, with preview screenshots; visible change: NOT merged until Thomas looks.
 
-## Status
-- Dusk asked (m68627) to hand over the six files (endfield.webp ... topic-stream.webp, 1600x900) with paths on miina and to flag any with a non-navy border; WAITING on that. The Timetree draft had to be copied from the Pi store into the studio first.
-- Next: launch the implementation thread (Opus medium + DeepSeek swarm, worktree from origin/main, Blacksmith runner rule) once the files exist.
+## Status (18 Dec)
+- IMPLEMENTATION THREAD RUNNING: mcp:a0402347-36da-46a4-8d32-d2831e16f002, branch `tm/showcase-missions`, Opus medium + DeepSeek swarm, worktree from origin/main. Expect a PR closing #12.
+- When it reports: tell Thomas the PR link, preview link, the six card sentences to edit, the proposed og wording, and whether the AI Dashboard blend looks right (else redo with Dusk). Merge only when Thomas says. After merge: clean up the worktree, pull main, verify the live site, update overview/how-it-is-built (missions section, data file, tests) and close this note.
