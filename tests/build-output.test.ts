@@ -34,7 +34,7 @@ describe("prerendered landing page", () => {
     expect(root).toContain('<h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>');
     expect(root).toContain('<a href="https://tomo.uchuu.dev"');
     expect(root).toContain(">Missions</h3>");
-    expect(root).toContain(">Coming Soon</h4>");
+    expect(root).not.toContain("Coming Soon");
   });
 
   test("client bundle is linked for hydration", () => {

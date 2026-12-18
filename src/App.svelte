@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Missions from "./components/Missions.svelte";
   import NightSky from "./components/NightSky.svelte";
   import OrbitalPlanets from "./components/OrbitalPlanets.svelte";
   import { onMount } from "svelte";
@@ -29,14 +30,7 @@
       </div>
     </main>
 
-    <section class="max-w-screen-md mx-auto p-4">
-      <h3 class="text-4xl mb-8">Missions</h3>
-      <div class="flex flex-col gap-8">
-        <div>
-          <h4 class="text-2xl">Coming Soon</h4>
-        </div>
-      </div>
-    </section>
+    <Missions />
 
     <section class="max-w-screen-md mx-auto p-4 mt-12">
       <h5 class="text-center text-md">
