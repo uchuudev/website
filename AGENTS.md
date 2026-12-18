@@ -1,7 +1,7 @@
 # AGENTS.md
 - Repo uses Bun 1.4.5; sync deps with `bun install`.
 - Dev server: `bun run dev`; production build: `bun run build`; preview: `bun run preview`.
-- No lint or test scripts yet—coordinate before adding new tooling.
+- `bun run check` type-checks; `bun run test` runs `tests/` (needs `bun run build` first). No lint script—coordinate before adding new tooling.
 - When tests exist prefer `bun test`; run one file via `bun test path/to/spec.ts`.
 - Svelte 5 + Vite core with Tailwind 4 and D3 integrations.
 - Keep third-party imports before relative modules; group styles/assets last.
