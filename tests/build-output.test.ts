@@ -58,6 +58,15 @@ describe("social preview meta", () => {
     expect(metaContent("og:title")).toBe("Uchuu (宇宙)");
   });
 
+  test("description, og:description and twitter:description name the missions", () => {
+    const expected = "Uchuu (宇宙): projects from thomas &amp; friends: Endfield, Finance, AI Dashboard, Darts, Timetree and Topic-Stream.";
+
+    expect(metaContent("description")).toBe(expected);
+    expect(metaContent("og:description")).toBe(expected);
+    expect(metaContent("twitter:description")).toBe(expected);
+    expect(html.toLowerCase()).not.toContain("coming soon");
+  });
+
   test("twitter:card uses the large image card", () => {
     expect(metaContent("twitter:card")).toBe("summary_large_image");
   });
