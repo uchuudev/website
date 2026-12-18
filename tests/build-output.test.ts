@@ -33,8 +33,17 @@ describe("prerendered landing page", () => {
 
     expect(root).toContain('<h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>');
     expect(root).toContain('<a href="https://tomo.uchuu.dev"');
-    expect(root).toContain(">Missions</h3>");
+    expect(root).toContain(">Missions</h2>");
     expect(root).not.toContain("Coming Soon");
+  });
+
+  test("headings go down one level at a time", () => {
+    // Prerendered page order: h1 hero, h2 Missions, h3 per mission. No level is skipped.
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map(match => Number(match[1]));
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i]).toBeLessThanOrEqual(levels[i - 1] + 1);
+    }
   });
 
   test("client bundle is linked for hydration", () => {

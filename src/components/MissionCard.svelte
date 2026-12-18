@@ -47,13 +47,13 @@
     class="block w-full h-auto aspect-video"
     style={imageStyle}
   />
-  <h4 class="mt-4 font-mono text-2xl" style={`color: ${mission.accent};`}>
+  <h3 class="mt-4 font-mono text-2xl" style={`color: ${mission.accent};`}>
     {#if mission.href}
       <a href={mission.href} class="hover:underline">{mission.name}</a>
     {:else}
       {mission.name}
     {/if}
-  </h4>
+  </h3>
   <div
     class="mt-2 h-0.5 w-8 rounded-full"
     style={`background-color: ${mission.accent}; opacity: 0.6;`}

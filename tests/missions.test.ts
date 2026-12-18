@@ -140,13 +140,13 @@ beforeAll(() => {
 describe("missions section", () => {
   test("exists with the Missions heading", () => {
     expect(section.length).toBeGreaterThan(0);
-    expect(section).toContain(">Missions</h3>");
+    expect(section).toContain(">Missions</h2>");
   });
 
   test("renders the mission names in order", () => {
     expect(EXPECTED_NAMES).toEqual(missions.map(mission => mission.name));
 
-    const headings = [...section.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4>/g)].map(match =>
+    const headings = [...section.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map(match =>
       textContent(match[1]),
     );
     expect(headings).toEqual(EXPECTED_NAMES);
