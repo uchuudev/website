@@ -34,7 +34,7 @@
 
     <section class="max-w-screen-md mx-auto p-4 mt-12">
       <h5 class="text-center text-md">
-        <a href="https://github.com/uchuuio" class="hover:underline">Github</a>
+        <a href="https://github.com/uchuudev" class="hover:underline">Github</a>
       </h5>
     </section>
   </NightSky>
