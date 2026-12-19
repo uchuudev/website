@@ -46,6 +46,12 @@ describe("prerendered landing page", () => {
     }
   });
 
+  test("Github link points at the uchuudev organisation", () => {
+    // github.com/uchuuio does not exist (404); the organisation is uchuudev.
+    expect(html).toContain('<a href="https://github.com/uchuudev" class="hover:underline">Github</a>');
+    expect(html).not.toContain("github.com/uchuuio");
+  });
+
   test("client bundle is linked for hydration", () => {
     expect(html).toMatch(/<script type="module" crossorigin src="\/assets\/[^"]+\.js"><\/script>/);
   });
