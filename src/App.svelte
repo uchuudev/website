@@ -33,9 +33,9 @@
     <Missions />
 
     <section class="max-w-screen-md mx-auto p-4 mt-12">
-      <h5 class="text-center text-md">
+      <p class="text-center">
         <a href="https://github.com/uchuudev" class="hover:underline">Github</a>
-      </h5>
+      </p>
     </section>
   </NightSky>
 </div>
