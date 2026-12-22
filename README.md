@@ -66,8 +66,12 @@ devDependency). `bun run build` writes Cloudflare Build Output to
 Builds (settings below).
 
 `bun run deploy` refuses to run anywhere else, and `.claude/settings.json` stops
-Claude Code from deploying or pushing to `main`. If Workers Builds is down, a
-person can still deploy an up-to-date `main` checkout with `bunx cf deploy`.
+Claude Code from calling `cf deploy` directly or force pushing. For a deliberate
+one-off, such as when Workers Builds is down, deploy the current checkout with:
+
+```sh
+ALLOW_LOCAL_DEPLOY=1 bun run deploy
+```
 
 Branch previews use [Worker Previews](https://developers.cloudflare.com/workers/previews/).
 Preview settings are the `ctx.isPreview` branch of `cloudflare.config.ts`;

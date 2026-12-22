@@ -11,6 +11,8 @@ The landing page at https://www.uchuu.dev: Svelte 5 prerendered by Vite, served 
 ## What the code doesn't show
 
 - Merging to `main` deploys production. Every PR gets its own preview link from Cloudflare, so nothing needs deploying by hand.
+- `bun run deploy` is refused outside Cloudflare's builds. When the owner asks for a one-off deploy from a checkout, lift that with `ALLOW_LOCAL_DEPLOY=1 bun run deploy`.
+- Push straight to `main` only for an immediate bug fix. It deploys at once without waiting for CI, so `bun run check` must pass first.
 - `typescript` 6 next to `@typescript/native` (7) is deliberate: `svelte-check --tsgo` needs both.
 - The site's wording, images and project list are the owner's choices. Propose changes to them instead of inventing them.
 - This repo is public. Keep machine names, private addresses, local paths and notes about people out of commits and PRs. Attach screenshots to the PR's artifacts instead of committing them.
