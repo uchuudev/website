@@ -1,15 +1,12 @@
-# How Thomas wants this project handled (from past threads)
+# How the owner wants this project handled
 
-- **PR ARTIFACTS RULE (Thomas, 18 Dec, via Main):** screenshots and visual evidence for a PR go in GitHub's pull request artifacts, NOT in committed files (no `docs/`, no `pr-screenshots/` folder, no commit-pinned image links). Use `PUT /repos/{o}/{r}/pulls/{n}/artifacts/{name}` with `{"type":"embedded_html","body":"<HTML with base64 images>","commit_oid":"<head sha>"}` (App token; reusing a name updates it; one compact HTML per PR). The PR description says "Screenshots: see the Artifacts tab". Put this in every brief for a thread that changes something visible. (Supersedes the commit-pinned image link convention used for PR #23.)
-- **SWARM RULE (Thomas, 15 Dec, via Main):** "set the swarm with deepseek in stone going forward for all new t3 threads." Every new T3 thread I launch runs on Opus (medium) as orchestrator and reviewer, and its prompt includes: "Swarm as many DeepSeek subagents as you need to parallelize the work." These are native T3 child threads on the pi provider (DeepSeek V4.1 Flash). Opus splits the work by file or area and reviews every diff. Merge rules unchanged. (Supersedes the pi-command trial of 13-14 Dec.)
-- **boat.dev (Thomas, 15 Dec):** for anything that may use a lot of CPU/RAM, use a boat.dev machine (small or default): `boat` skill, `--no-env`, delete after, max 2 boxes; after 20 Dec only if Thomas keeps the plan. The website is small, so it rarely applies. Put this line in briefs that might need it.
-- **RUNNER RULE (Thomas, 14 Dec, via Main):** GitHub-hosted runners are blocked by a billing problem that Thomas is unlikely to fix; Blacksmith jobs run fine. Whenever the website changes, check every workflow job in `.github/workflows/`. Any job still on a GitHub-hosted runner (`ubuntu-latest` etc.) moves to `blacksmith-2vcpu-ubuntu-2404`, in the same PR or in a small PR first. Leave macOS jobs alone and ask Main/Thomas first (Blacksmith macOS costs money). Brief every thread with this. (CI moved in #22.)
-- Merge when he says so or when CI is green on your own PR; he said "All good, merge", "you're good to merge this work now" and "looks fine enough" (on #23, with a request to update the social preview first). Merge commit style. haha is off: green CI (CI + Cloudflare Workers Builds check) is enough. Visible changes: he looks at the preview first.
-- Link working previews: after a PR, point him at the Cloudflare preview comment; don't guess a `*.workers.dev` URL. If there's no comment, give the dashboard link.
-- Branches: keep them on GitHub (auto-delete off) unless he says delete (he did for #9 and after #10's preview).
-- Study threads end in a draft PR with a doc only; he closed #9 once it was only a recommendation, then asked for the useful follow-up (prerender) in a new session.
-- Briefs that assume code behaviour can be wrong (the worker smoke-test brief assumed headers/routing that don't exist): threads should test what the code does and report the mismatch.
-- Prerender/social/showcase work: he wanted description wording and images checked with him, not invented. For the showcase he chose projects and order, was fine naming private projects publicly (no links), wanted images to blend into the page background.
-- Autonomous PRs (#16-#18) were merged by Thomas/threads on green CI.
-- Cheap-model trial (13-14 Dec): Opus orchestrating, DeepSeek doing dev work: no meaningful saving, no quality loss (Kimi was excluded).
-- General: brief, outcome-first, no step-by-step reports.
+Merge rules are in the Bot's instructions. These are the rest.
+
+- New threads run on Opus as orchestrator and reviewer, with this line in the brief: "Swarm as many DeepSeek subagents as you need to parallelize the work." (15 Dec)
+- CPU or memory heavy work goes to a boat.dev machine (`boat` skill, `--no-env`, small or default, delete after, at most 2).
+- Screenshots and visual evidence go in the pull request's artifacts, not in committed files, so the repo stays free of them. The PR description says "Screenshots: see the Artifacts tab".
+- CI runners: the 14 Dec rule was Blacksmith (`blacksmith-2vcpu-ubuntu-2404`) because hosted runners were not starting; ask before adding a macOS job, which costs money. A 2027 audit request says CI stays on GitHub-hosted runners. Unresolved: do not change runners until the owner confirms.
+- For visible changes, point him at the Cloudflare preview comment on the PR; do not guess a preview URL.
+- Description wording and images are checked with him, not invented.
+- Project cards on the site carry no links unless an entry has an explicit public URL, because most projects are in private repos.
+- Reports are brief and lead with the outcome.
