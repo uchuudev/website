@@ -1,14 +1,9 @@
-# In progress / known state (19 Dec 2026, ~00:30 UTC)
+# In progress
 
-- main = d9a843c (merge of #25; before it #24 0a20b82, #23 f296e07). Workers Builds succeeded for d9a843c; live site verified: headings h1 -> h2 "Missions" -> six h3 cards, footer `<p class="text-center">` link to https://github.com/uchuudev, uchuu.dev -> 308 -> www, hashed assets (index-BGSGqBx2.js / index-DVLeQhRJ.css) match a local build. Main checkout on miina clean and pulled; only the main worktree exists. Tests: 29.
-- Possible loose end: the CI run on main for d9a843c (run 50417655179) was still `in_progress` with all steps pending ~5 min after the merge, looking like a Blacksmith runner queue delay (miina/Blacksmith load after the overload), not a failure. PR #25's own CI had passed on 79efe9f. Check `gh run view 50417655179 -R uchuudev/website` on a later turn (needs a thread); if it fails or never starts, tell Main.
-- NO OPEN PRs, NO OPEN ISSUES. Overnight bug audit (Thomas via Main, 18 Dec) finished: #24 (footer Github link 404 -> uchuudev, AGENTS.md line fixed) and #25 (heading levels h1 -> h2 -> h3, dropped no-op `text-md`, heading-order test) merged by me on green. Local branches left (merged, safe `git branch -d`): tm/add-ci-build-test-workflow, tm/add-svelte-check-script, tm/bump-bun-packagemanager-version, tm/prerender-landing-social-meta, tm/placeholder, tm/placeholder-1, t3code/update-packages. Remote branches kept on purpose.
-- Not fixed, Thomas's call (design): purple accent #7c3aed on #1a1a2e is 2.99:1 (just under 3:1 for large text; Endfield and Topic-Stream names); no `<footer>` landmark; package name still `@uchuuio/website`.
-- miina overload (18-19 Dec): too many parallel T3 threads exhausted memory; T3 launches timed out. Main's rule: while miina is loaded launch nothing new, at most one thread at a time. Perlica said it was calm again at 00:20Z (load ~10). Keep threads light (no subagent swarms for tiny jobs when asked).
-- PR history: #4 closed, #8 deps, #9 Effect study (closed), #10 prerender + social meta, #11 worker smoke tests, #16 CI, #17 svelte-check, #18 bun@1.4.5, #19 prefers-reduced-motion, #20 cf CLI migration, #21 closed (duplicate), #22 CI to Blacksmith runner, #23 Missions showcase, #24 footer link fix, #25 heading levels.
-- Showcase follow-ups (Thomas's, not started): `start` gets added later; setlog dropped; no public links. To add a mission, edit `src/data/missions.ts` (+ image in `public/missions/`, 1600x900 webp from Dusk). AI Dashboard image has a lighter bottom (stronger edge fade); Dusk can redo darker for ~$0.04 if Thomas wants (ask first).
-- Cloudflare Workers Builds commands (switched 15 Dec by Perlica): production deploy `bun run deploy`, preview deploy `bun run deploy:preview`. A branch preview keeps its OWN copy of settings; a build started before a settings change uses the old ones. To undo, Perlica sends the old values back (old: `npx wrangler deploy` / `npx wrangler preview`).
-- Open question: README says `cf` needs Node 22.23+/24.22+/26.12+; miina was on 24.21.0 yet builds pass.
-- Unknown, needs Thomas/Cloudflare dashboard: leftover preview deployments, whether legacy Vercel DNS records were removed.
-- AUTONOMOUS WORK IS ON. Backlog nudge = go-ahead for one small/medium `autonomous` issue; bug fixes merge on green CI, improvements/visible changes wait for Thomas. With an empty backlog, do nothing. Swarm, Blacksmith, PR-artifacts and merge rules still apply.
-- No live threads on this project.
+- **Paused for other project work** by Main until the Opus/Sonnet 5.6 audit is done; Main unpauses.
+- Audit thread `mcp:e39add03-6b1e-4e82-95b1-17b27117fb57` (branch `tm/model-audit`): one PR for repo changes, left for the owner's review. When it reports: update these notes, then send Main one message with changes, PR link and his decisions.
+- No open issues. No open PRs before the audit.
+- Unchecked: whether the CI run on `main` after #25 finished (it was queued when last seen).
+- Owner's design calls, not fixed: the violet accent on the navy background is 2.99:1, just under 3:1 for large text; the page has no `<footer>` landmark.
+- Later, when the owner asks: a `start` card in the showcase.
+- Unknown: leftover Cloudflare previews and legacy Vercel DNS records.
