@@ -36,3 +36,6 @@ dist-ssr
 !.dev.vars.example
 !.env.example
 .cloudflare/
+
+# bun run compare screenshots
+.compare/

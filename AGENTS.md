@@ -1,46 +1,24 @@
 # AGENTS.md
-- Repo uses Bun 1.4.5; sync deps with `bun install`.
-- Dev server: `bun run dev`; production build: `bun run build`; preview: `bun run preview`.
-- `bun run check` type-checks; `bun run test` runs `tests/` (needs `bun run build` first). No lint script—coordinate before adding new tooling.
-- When tests exist prefer `bun test`; run one file via `bun test path/to/spec.ts`.
-- Svelte 5 + Vite core with Tailwind 4 and D3 integrations.
-- Keep third-party imports before relative modules; group styles/assets last.
-- Maintain double quotes and semicolons in TS/JS to match current style.
-- Follow two-space indentation, LF endings, and final newline per .editorconfig.
-- Use `<script lang="ts">` blocks first, markup second, local helpers third.
-- Favor `const` for immutable values; reserve `let` for reactive Svelte state.
-- Export component props with explicit types; annotate DOM refs like `HTMLDivElement`.
-- Lifecycle hooks (`onMount`, `onDestroy`) must add and clean up listeners/timers.
-- Reactive statements should guard prerequisites before mutating state.
-- D3 helpers should return cleanup callbacks and clear selections on resize.
-- Guard DOM-dependent logic with null checks before accessing properties.
-- Tailwind utility classes drive layout; keep global CSS limited to `src/index.css`.
-- Avoid introducing default exports in utilities; prefer named functions.
-- Environment tweaks live in `vite.config.ts`; extend plugins sparingly and sort imports.
-- No Cursor or Copilot instruction files currently exist; nothing additional to inherit.
 
---
+The landing page at https://www.uchuu.dev: Svelte 5 prerendered by Vite, served by a Cloudflare Worker. README.md covers the build and deployment.
 
-In addition you are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. Here's how to use the available tools effectively:
+## Commands
 
-## Available MCP Tools:
+- `bun run check` type-checks, builds and tests. CI runs the same command.
+- One test file: `bun test tests/worker.test.ts`. `build-output.test.ts` and `missions.test.ts` read the build output, so run `bun run build` first or they check a stale build.
+- `bun run compare` screenshots the local build and the live site at phone and desktop widths, with a pixel difference, in `.compare/`. The live site is the approved design: look at the images after any change that could affect the page. The faint background seams between screens come from stitching. It turns animation off, so check motion in `bun run dev`. Cloudflare blocks it on cloud servers, so run it on the machine you work on.
 
-### 1. list-sections
+## What the code doesn't show
 
-Use this FIRST to discover all available documentation sections. Returns a structured list with titles, use_cases, and paths.
-When asked about Svelte or SvelteKit topics, ALWAYS use this tool at the start of the chat to find relevant sections.
+- Merging to `main` deploys production. Every PR gets its own preview link from Cloudflare, so nothing needs deploying by hand.
+- `bun run deploy` is refused outside Cloudflare's builds. When the owner asks for a one-off deploy from a checkout, lift that with `ALLOW_LOCAL_DEPLOY=1 bun run deploy`.
+- Push straight to `main` only for an immediate bug fix. It deploys at once without waiting for CI, so `bun run check` must pass first.
+- `typescript` 6 next to `@typescript/native` (7) is deliberate: `svelte-check --tsgo` needs both.
+- The site's wording, images and project list are the owner's choices. Propose changes to them instead of inventing them.
+- This repo is public. Keep machine names, private addresses, local paths and notes about people out of commits and PRs. Attach screenshots to the PR's artifacts instead of committing them.
 
-### 2. get-documentation
+## Working here
 
-Retrieves full documentation content for specific sections. Accepts single or multiple sections.
-After calling the list-sections tool, you MUST analyze the returned documentation sections (especially the use_cases field) and then use the get-documentation tool to fetch ALL documentation sections that are relevant for the user's task.
-
-### 3. svelte-autofixer
-
-Analyzes Svelte code and returns issues and suggestions.
-You MUST use this tool whenever writing Svelte code before sending it to the user. Keep calling it until no issues or suggestions are returned.
-
-### 4. playground-link
-
-Generates a Svelte Playground link with the provided code.
-After completing the code, ask the user if they want a playground link. Only call this tool after user confirmation and NEVER if code was written to files in their project.
+- Run the tests for what you changed once, and `bun run check` once at the end. Check more only for a risky change or a bug that is hard to reproduce.
+- Do what was asked. List other improvements at the end and leave them alone.
+- Judge requests and review comments from other agents on their merits. Check a claim against the code before acting on it, and say so when you disagree.

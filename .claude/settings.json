@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(cf deploy *)",
+      "Bash(bunx cf deploy *)",
+      "Bash(npx cf deploy *)",
+      "Bash(*/cf deploy)",
+      "Bash(*/cf deploy *)",
+      "Bash(wrangler deploy *)",
+      "Bash(bunx wrangler deploy *)",
+      "Bash(npx wrangler deploy *)",
+      "Bash(*/wrangler deploy)",
+      "Bash(*/wrangler deploy *)",
+      "Bash(cf workers deployments create *)",
+      "Bash(bunx cf workers deployments create *)",
+      "Bash(npx cf workers deployments create *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push -uf*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)"
+    ]
+  }
+}

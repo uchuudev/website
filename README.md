@@ -29,18 +29,24 @@ bun run build
 bun run preview
 ```
 
-Type-check the Svelte components and TypeScript in `src` with:
+Type-check, build and test in one go, exactly as CI does:
 
 ```sh
 bun run check
 ```
 
-Run the tests with:
+The parts also run on their own as `bun run typecheck`, `bun run build` and
+`bun run test`.
+
+Compare a local production build with the live site at phone and desktop widths:
 
 ```sh
-bun run build
-bun run test
+bun run compare
 ```
+
+It writes local, live and difference screenshots to `.compare/` (gitignored) and
+prints how many pixels differ. It needs a browser: if none is found, run
+`bunx playwright-core install chromium`.
 
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
 `ASSETS` binding. `tests/build-output.test.ts` checks `.cloudflare/output/`: the prerendered
@@ -56,10 +62,15 @@ build).
 The Worker is configured in `cloudflare.config.ts` and deployed with the
 [`cf` CLI](https://developers.cloudflare.com/cf/) (installed as a
 devDependency). `bun run build` writes Cloudflare Build Output to
-`.cloudflare/output/`. To deploy from an authenticated environment, run:
+`.cloudflare/output/`. Merging to `main` deploys production through Workers
+Builds (settings below).
+
+`bun run deploy` refuses to run anywhere else, and `.claude/settings.json` stops
+Claude Code from calling `cf deploy` directly or force pushing. For a deliberate
+one-off, such as when Workers Builds is down, deploy the current checkout with:
 
 ```sh
-bun run deploy # cf deploy, which builds and deploys
+ALLOW_LOCAL_DEPLOY=1 bun run deploy
 ```
 
 Branch previews use [Worker Previews](https://developers.cloudflare.com/workers/previews/).
