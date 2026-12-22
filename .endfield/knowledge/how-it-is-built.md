@@ -1,16 +1,15 @@
-# How it is built, tested, deployed (verified 15 Dec 2026 against main a307ee6)
+# What the code does not show
 
-- Package `@uchuuio/website` v4.0.0. Stack: Svelte ^5.57 + Vite ^8.3 + Tailwind ^4.3 + TypeScript, D3 ^7.9, `cf` CLI 1.1.0 + @cloudflare/vite-plugin 2.0.3 (wrangler is gone). bun pinned by `packageManager` bun@1.4.5; miina runs Bun 1.4.5 (Node was 24.21 on 9 Dec; `cf` wants Node 22.23+/24.22+/26.12+, see in-progress).
-- Layout: `src/` (App.svelte, components/NightSky + OrbitalPlanets, entry-server.ts, main.ts, index.css, worker.ts, reduced-motion helper), `tests/`, `public/` (favicon.svg, og-image.png), `index.html` (social tags), `vite.config.ts` (`prerender` plugin), `cloudflare.config.ts` (Worker config, replaced wrangler.jsonc). No `docs/`. AGENTS.md = coding style only: double quotes, semicolons, 2-space indent, named exports, cleanup in lifecycle hooks; no lint scripts.
-- Prerender: production build renders `src/App.svelte` with `svelte/server` into `index.html`; client hydrates. Anything touching `window`/DOM (including `matchMedia`) must be in `onMount` (top level and `onDestroy` also run during prerender). Dev server skips prerender. Both animations honour `prefers-reduced-motion` (#19).
-- Build output now goes to `.cloudflare/output/v1/workers/default/` (static assets in `assets/`, Worker bundle `bundle/index.js`); it was `dist/client` before #20. Tests read that path.
-- Scripts: `dev`; `build` (vite build); `check` (`svelte-check --tsgo --tsconfig ./tsconfig.app.json`); `test` (bun test, 20 tests, reads the build output so build first); `preview` (build + vite preview, local); `deploy` (`cf deploy`); `deploy:preview` (`cf previews deploy`, Worker Previews).
-- After pulling changes that add dependencies, run `bun install --frozen-lockfile` in the checkout.
-- TypeScript: `typescript ^6.0.3` plus `@typescript/native` (TS 7) so svelte-check `--tsgo` works. Deliberate; don't "fix" it.
-- Tests (outside the TS config): `worker.test.ts` (fake ASSETS: redirect uchuu.dev -> www keeping path/query, rest passes through untouched; live site is a 308), `build-output.test.ts` (prerendered markup, OG/Twitter tags, og:image PNG 1200x630, SPA fallback in the generated Worker config).
-- CI `.github/workflows/ci.yml`, workflow "CI", single job `build-and-test` on runner `blacksmith-2vcpu-ubuntu-2404` (GitHub-hosted runners are blocked by a billing problem, see how-thomas-wants-it), 15 min timeout: `pull_request` + `push: main`; checkout, setup-node (24), setup-bun (version from package.json), `bun install --frozen-lockfile`, `check`, `build`, `test`. ~13-20 s.
-- Deploy: Cloudflare Workers Builds from the GitHub repo. Settings (15 Dec): trigger "Deploy default branch": branch `main`, root `/`, build `bun run build`, deploy `bun run deploy`; previews on, preview deploy `bun run deploy:preview` (Worker-level `previews_base_config`; each branch preview keeps its own copy of the settings, so patch the preview too if you change them). Merging to `main` deploys production; the "Workers Builds: uchuu-website" check succeeds within about a minute. PRs get that check plus a Cloudflare comment with branch/commit preview links (`*-uchuu-website.tomouchuu.workers.dev`). Verify a deploy by fetching https://www.uchuu.dev/ and comparing hashed asset names with a local build. Worker `uchuu-website`, routes `uchuu.dev/*` + `www.uchuu.dev/*`, SPA not-found handling, `run_worker_first`; `cf migrate` copies production routes onto Previews by mistake (removed in #20).
-- Perlica can read/change Workers Builds settings through Cloudflare's API (each call asks Thomas first); the dashboard isn't the only way. She can also read build logs (branch builds live under the preview, not the Worker's build list).
-- Merges so far: merge commits, by Thomas or me via pr_merge. Branches stay on GitHub. Deploys/credentials are Perlica's area.
-- I (Astesia) have no shell: for anything on miina (git, gh, curl, bun) launch a T3 thread (root checkout for read-only/cleanup, worktree or existing_worktree for changes), and tell it explicitly what not to touch. To re-run a Cloudflare build without changing files, push an empty commit.
-- Repo is public; dependabot alerts: 0 open (9 Dec).
+The README and code cover layout, scripts and tests. This is the rest.
+
+- **Deploy settings live in Cloudflare, not the repo** (Workers Builds): branch `main`, build `bun run build`, deploy `bun run deploy`, preview `bun run deploy:preview`. Merging to `main` deploys production.
+- Each branch preview keeps its own copy of those settings, so changing the defaults does not update existing previews, and a build already started uses the old ones.
+- Ops (Perlica) can read and change these settings and read build logs through Cloudflare's API, with the owner's approval per call. Branch build logs sit under the preview, not the Worker's build list.
+- A push with an empty commit re-runs a Cloudflare build.
+- To verify a deploy, compare the hashed asset names on https://www.uchuu.dev/ with a local build of `main`.
+- `cf migrate` copied the production routes onto Previews; check for that if it is ever run again.
+- The split TypeScript setup (`typescript` 6 plus `@typescript/native`) is deliberate, so `svelte-check --tsgo` works.
+- A local build needs `bun install --frozen-lockfile` first after a pull that adds dependencies.
+- Card images are text-free 1600x900 webp made by the media Bot (Dusk). The AI Dashboard one has a lighter bottom, hence its stronger edge fade.
+- An Effect / Effect UI study (PR #9) concluded it is not worth adding to a static landing page.
+- The coordinating Bot has no shell: repo and command-line checks need a T3 thread.
