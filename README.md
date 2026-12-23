@@ -19,6 +19,12 @@ it. Code that touches `window` or the DOM must run in `onMount`, not at the top
 level of a component or in `onDestroy`, because both also run during
 prerendering. The dev server skips prerendering and mounts client-side.
 
+The build also puts the stylesheet into `index.html` (the `inlineStylesheet`
+plugin). For up to about 30 seconds during a deploy, Cloudflare can serve the
+page from one version and look for its hashed files in the other, where they are
+missing. The page keeps its layout and styles then. Without its script it has no
+stars or planets, and the first screen keeps the plainer page background.
+
 Social preview tags live in `index.html`; the preview image and favicon are in
 `public/`.
 
@@ -52,7 +58,7 @@ prints how many pixels differ. It needs a browser: if none is found, run
 
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
 `ASSETS` binding. `tests/build-output.test.ts` checks `.cloudflare/output/`: the prerendered
-landing markup, the social preview tags, the `og:image` file, and the 404 for
+landing markup, the inlined stylesheet, the social preview tags, the `og:image` file, and the 404 for
 missing files in the generated Worker config. `tests/missions.test.ts` checks the
 prerendered Missions section against `src/data/missions.ts`: names and images in
 order, 1600x900 WebP files, and no links to private repos, tailnet hosts or
