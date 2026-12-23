@@ -22,8 +22,8 @@ prerendering. The dev server skips prerendering and mounts client-side.
 The build also puts the stylesheet into `index.html` (the `inlineStylesheet`
 plugin). For up to about 30 seconds during a deploy, Cloudflare can serve the
 page from one version and look for its hashed files in the other, where they are
-missing. The page still looks right then; without its script it only lacks the
-stars and planets.
+missing. The page keeps its layout and styles then. Without its script it has no
+stars or planets, and the first screen keeps the plainer page background.
 
 Social preview tags live in `index.html`; the preview image and favicon are in
 `public/`.
