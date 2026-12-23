@@ -10,7 +10,9 @@ const worker = {
   workersDev: false,
   previewUrls: true,
   assets: {
-    notFoundHandling: "single-page-application",
+    // The site is one page, so any other path is missing. The SPA fallback would answer a
+    // stale hashed stylesheet or script with the HTML page and a 200.
+    notFoundHandling: "none",
     runWorkerFirst: true,
   },
   env: {

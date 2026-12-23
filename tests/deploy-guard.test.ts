@@ -11,8 +11,8 @@ function runGuard(variables: Record<string, string>) {
   return Bun.spawnSync(["bun", "scripts/require-workers-builds.ts"], { cwd: ROOT, env: { ...env, ...variables } });
 }
 
-test("bun run deploy goes through the guard first", () => {
-  expect(packageJson.scripts.deploy).toBe("bun scripts/require-workers-builds.ts && cf deploy");
+test("bun run deploy goes through the guard, then the checks", () => {
+  expect(packageJson.scripts.deploy).toBe("bun scripts/require-workers-builds.ts && bun run build && cf deploy");
 });
 
 test("the guard refuses an accidental local deploy", () => {

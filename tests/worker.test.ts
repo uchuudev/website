@@ -39,16 +39,24 @@ describe("apex redirect", () => {
   });
 });
 
+test("a 404 from ASSETS stays a 404", async () => {
+  const notFound = new Response(null, { status: 404 });
+  const response = await worker.fetch(new Request("https://www.uchuu.dev/assets/index-stale.css"), {
+    ASSETS: { fetch: async () => notFound },
+  });
+
+  expect(response).toBe(notFound);
+});
+
 describe("pass-through to static assets", () => {
   test.each([
     ["landing page", "https://www.uchuu.dev/"],
     ["index.html", "https://www.uchuu.dev/index.html"],
     ["social preview image", "https://www.uchuu.dev/og-image.png"],
     ["hashed bundle", "https://www.uchuu.dev/assets/index-abc123.js"],
-    // The worker has no SPA logic of its own: unknown paths go to ASSETS too, and
-    // `not_found_handling: "single-page-application"` (checked in build-output.test.ts)
-    // makes ASSETS answer them with index.html.
-    ["unknown path (SPA fallback)", "https://www.uchuu.dev/missions/does-not-exist"],
+    // Missing files go to ASSETS too, and `notFoundHandling: "none"` (checked in
+    // build-output.test.ts) makes ASSETS answer them with a 404.
+    ["missing file", "https://www.uchuu.dev/assets/index-stale.css"],
     ["Worker Preview hostname", "https://feature-branch-uchuu-website.example.workers.dev/"],
   ])("%s is handed to ASSETS unchanged", async (_label, url) => {
     const assets = fakeAssets();

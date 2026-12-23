@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Checks the output of `bun run build`; run the build before `bun run test`.
+// Checks the output of `vite build`. `bun run build` builds first, then runs this.
 const OUTPUT = join(import.meta.dir, "..", ".cloudflare", "output", "v1", "workers", "default");
 const CLIENT = join(OUTPUT, "assets");
 const INDEX_HTML = join(CLIENT, "index.html");
@@ -117,11 +117,11 @@ describe("social preview meta", () => {
 });
 
 describe("generated Worker config", () => {
-  test("worker runs first and unknown paths fall back to index.html", () => {
+  test("worker runs first and missing files are a 404", () => {
     const config = JSON.parse(readFileSync(WORKER_CONFIG, "utf8"));
 
     expect(config.assets).toMatchObject({
-      notFoundHandling: "single-page-application",
+      notFoundHandling: "none",
       runWorkerFirst: true,
     });
     expect(config.env.ASSETS).toEqual({ type: "assets" });
