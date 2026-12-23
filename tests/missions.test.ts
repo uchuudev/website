@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { missions } from "../src/data/missions";
 
-// Checks the output of `bun run build`; run the build before `bun run test`.
+// Checks the output of `vite build`. `bun run build` builds first, then runs this.
 const OUTPUT = join(import.meta.dir, "..", ".cloudflare", "output", "v1", "workers", "default");
 const CLIENT = join(OUTPUT, "assets");
 const INDEX_HTML = join(CLIENT, "index.html");

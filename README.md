@@ -25,17 +25,19 @@ Social preview tags live in `index.html`; the preview image and favicon are in
 Create a production build and preview it locally with:
 
 ```sh
-bun run build
 bun run preview
 ```
 
-Type-check, build and test in one go, exactly as CI does:
+Type-check, build and test in one go:
 
 ```sh
-bun run check
+bun run build
 ```
 
-The parts also run on their own as `bun run typecheck`, `bun run build` and
+It fails if any step fails. Cloudflare runs it before deploying, so a failing
+check stops the deploy. `bun run deploy` runs it again, because `cf deploy` only
+calls `vite build`. `bun run check`, which CI runs, is the same command. The
+parts also run on their own as `bun run typecheck`, `bunx vite build` and
 `bun run test`.
 
 Compare a local production build with the live site at phone and desktop widths:
@@ -50,20 +52,20 @@ prints how many pixels differ. It needs a browser: if none is found, run
 
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
 `ASSETS` binding. `tests/build-output.test.ts` checks `.cloudflare/output/`: the prerendered
-landing markup, the social preview tags, the `og:image` file, and the SPA
-fallback in the generated Worker config. `tests/missions.test.ts` checks the
+landing markup, the social preview tags, the `og:image` file, and the 404 for
+missing files in the generated Worker config. `tests/missions.test.ts` checks the
 prerendered Missions section against `src/data/missions.ts`: names and images in
 order, 1600x900 WebP files, and no links to private repos, tailnet hosts or
-`*.vercel.app`. Run `bun run build` first, or those files fail (or check a stale
-build).
+`*.vercel.app`. Both read the last build, so run `bunx vite build` before running
+them on their own.
 
 ## Cloudflare deployment
 
 The Worker is configured in `cloudflare.config.ts` and deployed with the
 [`cf` CLI](https://developers.cloudflare.com/cf/) (installed as a
 devDependency). `bun run build` writes Cloudflare Build Output to
-`.cloudflare/output/`. Merging to `main` deploys production through Workers
-Builds (settings below).
+`.cloudflare/output/`. A path with no matching file returns a 404. Merging to
+`main` deploys production through Workers Builds (settings below).
 
 `bun run deploy` refuses to run anywhere else, and `.claude/settings.json` stops
 Claude Code from calling `cf deploy` directly or force pushing. For a deliberate
