@@ -64,6 +64,28 @@ describe("prerendered landing page", () => {
   });
 });
 
+describe("stylesheet", () => {
+  // During a deploy the page can come from one version while its hashed files are a 404 from the other.
+  test("is inside the page, which links to no stylesheet file", () => {
+    const head = html.slice(0, html.indexOf("</head>"));
+    const inlined = [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(match => match[1]).join("");
+    const assets = join(CLIENT, "assets");
+    const files = readdirSync(assets).filter(name => name.endsWith(".css"));
+
+    expect(html).not.toMatch(/<link\b[^>]*\brel="?stylesheet/i);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(inlined).toContain(readFileSync(join(assets, file), "utf8").trim());
+    }
+    expect(inlined).toContain(".text-6xl{");
+  });
+
+  test("loads nothing else, such as a font or an image", () => {
+    const inlined = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(match => match[1]).join("");
+    expect(inlined).not.toMatch(/@import|url\(|@font-face/i);
+  });
+});
+
 describe("reduced motion", () => {
   test("client bundle checks prefers-reduced-motion", () => {
     const assets = join(CLIENT, "assets");
