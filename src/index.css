@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* Shows when the page is pulled past its top or bottom edge. */
+html {
+  background-color: #1a1a2e;
+}

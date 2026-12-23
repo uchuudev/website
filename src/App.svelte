@@ -15,7 +15,12 @@
   });
 </script>
 
-<div class="relative text-stone-50 font-mono overflow-x-hidden bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1a] min-h-screen">
+<!-- The document scrolls, so Space, Page Down and End work on load. Keep these wrappers on overflow-x-clip:
+     overflow-x-hidden would make them scroll containers, which ignore those keys until focused. -->
+<div class="relative text-stone-50 font-mono overflow-x-clip bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1a] bg-fixed pointer-coarse:bg-none min-h-screen">
+  <!-- The backdrop stays put while the page scrolls. iOS Safari may not support bg-fixed, so touch devices get a
+       fixed element. Elsewhere that would put the text on its own layer and change how Chromium smooths it. -->
+  <div class="hidden pointer-coarse:block fixed inset-x-0 top-0 h-screen bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1a]"></div>
   <NightSky>
     <main class="h-screen w-screen flex justify-center items-center overflow-hidden font-sans">
       <div class="relative flex justify-center items-center">

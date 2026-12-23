@@ -62,8 +62,8 @@ async function capture(browser: Browser, url: string, viewport: { width: number;
       await Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode())]);
     });
 
-    // The page scrolls inside a container, not the document, so Playwright's fullPage option
-    // stops at the first screen. Scroll whatever overflows most and capture it screen by screen.
+    // The backdrop stays put while the page scrolls, so capture it screen by screen. Scroll
+    // whatever overflows most: the document, or a container in versions that scroll inside one.
     const scroller = await page.evaluateHandle(() => {
       const overflow = (element: Element) => element.scrollHeight - element.clientHeight;
       const scrollable = [...document.querySelectorAll("body *")].filter((element) =>

@@ -37,6 +37,13 @@ describe("prerendered landing page", () => {
     expect(root).not.toContain("Coming Soon");
   });
 
+  test("the document scrolls, not a wrapper", () => {
+    // Space, Page Down and End only work on load when nothing around <main> is a scroll container.
+    const wrappers = html.slice(html.indexOf('<div id="root">'), html.indexOf("<main"));
+    expect(wrappers).toContain("overflow-x-clip");
+    expect(wrappers).not.toMatch(/overflow-(?:[xy]-)?(?:hidden|auto|scroll)/);
+  });
+
   test("headings go down one level at a time", () => {
     // Prerendered page order: h1 hero, h2 Missions, h3 per mission. No level is skipped.
     const levels = [...html.matchAll(/<h([1-6])\b/g)].map(match => Number(match[1]));
