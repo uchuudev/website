@@ -9,6 +9,7 @@
 
   const { children }: Props = $props();
 
+  let skyRef: HTMLDivElement | null = null;
   let svgRef: SVGSVGElement | null = null;
   let dimensions = $state({ width: 0, height: 0 });
   let cleanupShooting: (() => void) | null = null;
@@ -85,10 +86,11 @@
     };
   }
 
-  function handleResize() {
-    if (!svgRef) return;
+  function drawSky() {
+    if (!svgRef || !skyRef) return;
+    // The stars fill the first screen and scroll away with it.
     const width = window.innerWidth;
-    const height = document.documentElement.scrollHeight;
+    const height = skyRef.clientHeight;
     dimensions = { width, height };
 
     const svg = d3.select(svgRef);
@@ -96,12 +98,18 @@
     cleanupShooting = createStars(svg, width, height, !reduceMotion);
   }
 
+  function handleResize() {
+    // Phones also fire resize when scrolling hides the address bar; redrawing then would move every star.
+    if (window.innerWidth === dimensions.width && skyRef?.clientHeight === dimensions.height) return;
+    drawSky();
+  }
+
   // onDestroy also runs during SSR, so browser-only teardown lives in onMount's cleanup.
   onMount(() => {
     // Calls back immediately with the current preference, which draws the first frame.
     const stopWatchingMotion = watchReducedMotion(reduce => {
       reduceMotion = reduce;
-      handleResize();
+      drawSky();
     });
     window.addEventListener("resize", handleResize);
 
@@ -114,10 +122,12 @@
   });
 </script>
 
-<!-- Until measured on mount (and in the prerendered HTML), fall back to inset-0 sizing so content stays visible. -->
-<div class="absolute inset-0 z-1 overflow-x-hidden" style={dimensions.height > 0 ? `height: ${dimensions.height}px` : undefined}>
-  <svg bind:this={svgRef} {...{ width: dimensions.width, height: dimensions.height }} class="absolute inset-0" />
-  <div class="relative z-10 overflow-x-hidden">
+<div class="relative z-1 overflow-x-clip">
+  <!-- Measured on mount, which can be before the stylesheet applies, so the height is inline. -->
+  <div bind:this={skyRef} class="absolute inset-x-0 top-0" style="height: 100vh">
+    <svg bind:this={svgRef} {...{ width: dimensions.width, height: dimensions.height }} class="absolute inset-0" />
+  </div>
+  <div class="relative z-10">
     {@render children?.()}
   </div>
 </div>
