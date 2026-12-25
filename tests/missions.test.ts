@@ -23,28 +23,6 @@ const EXPECTED_IMAGES = [
 let html = "";
 let section = "";
 
-function extractSection(markup: string): string {
-  const idIndex = markup.indexOf('id="missions"');
-  if (idIndex === -1) return "";
-
-  const start = markup.lastIndexOf("<section", idIndex);
-  if (start === -1) return "";
-
-  const tags = /<\/?section\b[^>]*>/g;
-  tags.lastIndex = start;
-  let depth = 0;
-  let match: RegExpExecArray | null;
-  while ((match = tags.exec(markup)) !== null) {
-    if (match[0].startsWith("</")) {
-      depth -= 1;
-      if (depth === 0) return markup.slice(start, match.index + match[0].length);
-    } else {
-      depth += 1;
-    }
-  }
-  return "";
-}
-
 function parseAttributes(tag: string): Record<string, string> {
   const attrs: Record<string, string> = {};
   const pattern = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*"([^"]*)"/g;
@@ -60,72 +38,35 @@ function textContent(markup: string): string {
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&")
     .trim();
 }
 
 function webpDimensions(buffer: Buffer): { width: number; height: number } {
-  expect(buffer.length).toBeGreaterThanOrEqual(16);
   expect(buffer.toString("ascii", 0, 4)).toBe("RIFF");
   expect(buffer.toString("ascii", 8, 12)).toBe("WEBP");
 
   const chunk = buffer.toString("ascii", 12, 16);
   if (chunk === "VP8 ") {
-    expect(buffer.length).toBeGreaterThanOrEqual(30);
     return {
       width: buffer.readUInt16LE(26) & 0x3fff,
       height: buffer.readUInt16LE(28) & 0x3fff,
     };
   }
-  if (chunk === "VP8L") {
-    expect(buffer.length).toBeGreaterThanOrEqual(25);
-    expect(buffer[20]).toBe(0x2f);
-    const bits = buffer.readUInt32LE(21);
-    return {
-      width: 1 + (bits & 0x3fff),
-      height: 1 + ((bits >> 14) & 0x3fff),
-    };
-  }
-  if (chunk === "VP8X") {
-    expect(buffer.length).toBeGreaterThanOrEqual(30);
-    return {
-      width: 1 + buffer.readUIntLE(24, 3),
-      height: 1 + buffer.readUIntLE(27, 3),
-    };
-  }
   throw new Error(`Unsupported WebP chunk ${JSON.stringify(chunk)}`);
 }
 
-function isTailnetIpv4(hostname: string): boolean {
-  const parts = hostname.split(".").map(Number);
-  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) {
-    return false;
-  }
-  return parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127;
-}
-
 function assertSafePublicUrl(href: string): void {
-  let url: URL;
-  try {
-    url = new URL(href);
-  } catch {
-    throw new Error(`Invalid href: ${href}`);
-  }
-
+  const url = new URL(href);
   expect(url.protocol).toBe("https:");
   const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
 
-  expect(hostname.length).toBeGreaterThan(0);
   expect(hostname).not.toBe("github.com");
   expect(hostname.endsWith(".github.com")).toBe(false);
   expect(hostname).not.toBe("localhost");
   expect(hostname.endsWith(".localhost")).toBe(false);
   expect(hostname.endsWith(".vercel.app")).toBe(false);
   expect(hostname.endsWith(".ts.net")).toBe(false);
-  expect(isTailnetIpv4(hostname)).toBe(false);
   expect(isIP(hostname)).toBe(0);
 }
 
@@ -134,13 +75,14 @@ beforeAll(() => {
     throw new Error(`${INDEX_HTML} not found; run \`bun run build\` before \`bun run test\`.`);
   }
   html = readFileSync(INDEX_HTML, "utf8");
-  section = extractSection(html);
+  section = html.match(/<section\b[^>]*\bid="missions"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
 });
 
 describe("missions section", () => {
   test("exists with the Missions heading", () => {
-    expect(section.length).toBeGreaterThan(0);
     expect(section).toContain(">Missions</h2>");
+    // `section` ends at the first </section>, so a nested one would hide whatever follows it from these tests.
+    expect(section.match(/<section\b/g)).toHaveLength(1);
   });
 
   test("renders the mission names in order", () => {

@@ -5,7 +5,7 @@ The landing page at https://www.uchuu.dev: Svelte 5 prerendered by Vite, served 
 ## Commands
 
 - `bun run check` type-checks, builds and tests. It is the same as `bun run build`, which Cloudflare runs before each deploy, so a failing test stops the deploy.
-- One test file: `bun test tests/worker.test.ts`. `build-output.test.ts` and `missions.test.ts` read the build output, so run `bunx vite build` first or they check a stale build.
+- One test file: `bun test tests/worker.test.ts`. `build-output.test.ts`, `missions.test.ts` and `reduced-motion.test.ts` read the build output, so run `bunx vite build` first or they check a stale build.
 - `bun run compare` screenshots the local build and the live site at phone and desktop widths, with a pixel difference, in `.compare/`. The live site is the approved design: look at the images after any change that could affect the page. The faint background seams between screens come from stitching. It turns animation off, so check motion in `bun run dev`. Cloudflare blocks it on cloud servers, so run it on the machine you work on.
 
 ## What the code doesn't show

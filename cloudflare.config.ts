@@ -12,7 +12,7 @@ const worker = {
   assets: {
     // The site is one page, so any other path is missing. The SPA fallback would answer a
     // stale hashed stylesheet or script with the HTML page and a 200.
-    notFoundHandling: "none",
+    notFoundHandling: "none" as const,
     runWorkerFirst: true,
   },
   env: {
