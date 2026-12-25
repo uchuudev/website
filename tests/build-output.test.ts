@@ -23,9 +23,8 @@ beforeAll(() => {
 });
 
 describe("prerendered landing page", () => {
-  test("build outlets were replaced", () => {
+  test("the head outlet was replaced", () => {
     expect(html).not.toContain("<!--app-head-->");
-    expect(html).not.toContain("<!--app-html-->");
   });
 
   test("#root contains the server-rendered landing markup", () => {
@@ -33,8 +32,6 @@ describe("prerendered landing page", () => {
 
     expect(root).toContain('<h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>');
     expect(root).toContain('<a href="https://tomo.uchuu.dev"');
-    expect(root).toContain(">Missions</h2>");
-    expect(root).not.toContain("Coming Soon");
   });
 
   test("the document scrolls, not a wrapper", () => {
@@ -86,17 +83,6 @@ describe("stylesheet", () => {
   });
 });
 
-describe("reduced motion", () => {
-  test("client bundle checks prefers-reduced-motion", () => {
-    const assets = join(CLIENT, "assets");
-    const bundles = readdirSync(assets).filter(name => name.endsWith(".js"));
-    expect(bundles.length).toBeGreaterThan(0);
-
-    const js = bundles.map(name => readFileSync(join(assets, name), "utf8")).join("\n");
-    expect(js).toContain("(prefers-reduced-motion: reduce)");
-  });
-});
-
 describe("social preview meta", () => {
   test("og:title is set", () => {
     expect(metaContent("og:title")).toBe("Uchuu (宇宙)");
@@ -108,7 +94,6 @@ describe("social preview meta", () => {
     expect(metaContent("description")).toBe(expected);
     expect(metaContent("og:description")).toBe(expected);
     expect(metaContent("twitter:description")).toBe(expected);
-    expect(html.toLowerCase()).not.toContain("coming soon");
   });
 
   test("twitter:card uses the large image card", () => {

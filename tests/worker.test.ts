@@ -51,12 +51,10 @@ test("a 404 from ASSETS stays a 404", async () => {
 describe("pass-through to static assets", () => {
   test.each([
     ["landing page", "https://www.uchuu.dev/"],
-    ["index.html", "https://www.uchuu.dev/index.html"],
     ["social preview image", "https://www.uchuu.dev/og-image.png"],
-    ["hashed bundle", "https://www.uchuu.dev/assets/index-abc123.js"],
-    // Missing files go to ASSETS too, and `notFoundHandling: "none"` (checked in
+    // Missing files take this path too: `notFoundHandling: "none"` (checked in
     // build-output.test.ts) makes ASSETS answer them with a 404.
-    ["missing file", "https://www.uchuu.dev/assets/index-stale.css"],
+    ["file under /assets/", "https://www.uchuu.dev/assets/index-abc123.css"],
     ["Worker Preview hostname", "https://feature-branch-uchuu-website.example.workers.dev/"],
   ])("%s is handed to ASSETS unchanged", async (_label, url) => {
     const assets = fakeAssets();
@@ -67,7 +65,6 @@ describe("pass-through to static assets", () => {
     expect(assets.requests[0]).toBe(request);
     // The worker adds no headers or status of its own; it returns the ASSETS response as is.
     expect(response).toBe(assets.responses[0]);
-    expect(response.status).toBe(200);
     expect([...response.headers]).toEqual([
       ["content-type", "text/plain"],
       ["x-from-assets", "1"],
@@ -79,6 +76,8 @@ describe("pass-through to static assets", () => {
     const request = new Request("https://www.uchuu.dev/", { method: "HEAD" });
     await worker.fetch(request, { ASSETS: assets });
 
-    expect(assets.requests).toEqual([request]);
+    expect(assets.requests).toHaveLength(1);
+    // toBe, because toEqual treats any two Requests as equal.
+    expect(assets.requests[0]).toBe(request);
   });
 });

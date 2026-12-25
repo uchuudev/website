@@ -40,7 +40,8 @@ Type-check, build and test in one go:
 bun run build
 ```
 
-It fails if any step fails. Cloudflare runs it before deploying, so a failing
+Type-checking (site, tests, scripts and config) and the Vite build run side by side,
+then the tests. It fails if any step fails. Cloudflare runs it before deploying, so a failing
 check stops the deploy. `bun run deploy` runs it again, because `cf deploy` only
 calls `vite build`. `bun run check`, which CI runs, is the same command. The
 parts also run on their own as `bun run typecheck`, `bunx vite build` and
@@ -62,8 +63,10 @@ landing markup, the inlined stylesheet, the social preview tags, the `og:image` 
 missing files in the generated Worker config. `tests/missions.test.ts` checks the
 prerendered Missions section against `src/data/missions.ts`: names and images in
 order, 1600x900 WebP files, and no links to private repos, tailnet hosts or
-`*.vercel.app`. Both read the last build, so run `bunx vite build` before running
-them on their own.
+`*.vercel.app`. `tests/reduced-motion.test.ts` runs the built page in a simulated
+browser and checks that the stars and planets stay still when the visitor asks for
+reduced motion. These three read the last build, so run `bunx vite build` before
+running them on their own.
 
 ## Cloudflare deployment
 
