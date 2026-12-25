@@ -5,6 +5,7 @@ import { Window } from "happy-dom";
 
 // Runs the built page and its script in a simulated browser with a clock the test controls, and looks at
 // whether anything in the sky moves. Reads the last `vite build`, like build-output.test.ts.
+// It does not cover CSS animations and transitions: the simulated browser doesn't run them, so check those by eye.
 const CLIENT = join(import.meta.dir, "..", ".cloudflare", "output", "v1", "workers", "default", "assets");
 const html = readFileSync(join(CLIENT, "index.html"), "utf8");
 const scripts = readdirSync(join(CLIENT, "assets")).filter(name => name.endsWith(".js"));
