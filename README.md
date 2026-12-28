@@ -65,8 +65,8 @@ prerendered Missions section against `src/data/missions.ts`: names and images in
 order, 1600x900 WebP files, and no links to private repos, tailnet hosts or
 `*.vercel.app`. `tests/reduced-motion.test.ts` runs the built page in a simulated
 browser and checks that the stars and planets stay still when the visitor asks for
-reduced motion. These three read the last build, so run `bunx vite build` before
-running them on their own.
+reduced motion, and that the orbits follow the heading when its size changes. These
+three read the last build, so run `bunx vite build` before running them on their own.
 
 ## Cloudflare deployment
 

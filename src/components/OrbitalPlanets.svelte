@@ -110,7 +110,7 @@
 </script>
 
 <div class="relative">
-  <svg bind:this={svgRef} width="800" height="600" class="absolute pointer-events-none" style={`left: ${-(800 / 2 - contentWidth / 2)}px; top: ${-(600 / 2 - contentHeight / 2)}px; z-index: 1`} />
+  <svg bind:this={svgRef} width="800" height="600" class="absolute overflow-visible pointer-events-none" style={`left: ${-(800 / 2 - contentWidth / 2)}px; top: ${-(600 / 2 - contentHeight / 2)}px; z-index: 1`} />
   <div class="relative z-10 pointer-events-auto">
     {@render children?.()}
   </div>
