@@ -2,17 +2,9 @@
   import Missions from "./components/Missions.svelte";
   import NightSky from "./components/NightSky.svelte";
   import OrbitalPlanets from "./components/OrbitalPlanets.svelte";
-  import { onMount } from "svelte";
 
-  let contentEl: HTMLDivElement | null = null;
   let contentWidth = $state(0);
   let contentHeight = $state(0);
-
-  onMount(() => {
-    if (!contentEl) return;
-    contentHeight = contentEl.clientHeight;
-    contentWidth = contentEl.clientWidth;
-  });
 </script>
 
 <!-- The document scrolls, so Space, Page Down and End work on load. Keep these wrappers on overflow-x-clip:
@@ -25,7 +17,7 @@
     <main class="h-screen w-screen flex justify-center items-center overflow-hidden font-sans">
       <div class="relative flex justify-center items-center">
         <OrbitalPlanets {contentWidth} {contentHeight}>
-          <div class="text-center px-8" bind:this={contentEl}>
+          <div class="text-center px-8" bind:clientWidth={contentWidth} bind:clientHeight={contentHeight}>
             <h1 class="text-6xl tracking-wide whitespace-nowrap">- 宇宙 -</h1>
             <p class="mt-1">
               from <a href="https://tomo.uchuu.dev" class="hover:underline">thomas</a> & friends

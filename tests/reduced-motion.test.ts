@@ -17,12 +17,16 @@ let window: Window;
 let now: number;
 let frames: Map<number, Frame>;
 let timers: Map<number, { at: number; run: () => void; every?: number }>;
+let headingSize: number;
+let resizeObservers: Set<() => void>;
 let motionQuery: { matches: boolean; listeners: Set<(event: { matches: boolean }) => void> };
 
 async function loadPage(reduce: boolean) {
   now = 0;
   frames = new Map();
   timers = new Map();
+  headingSize = 300;
+  resizeObservers = new Set();
   motionQuery = { matches: reduce, listeners: new Set() };
   let id = 0;
 
@@ -33,9 +37,8 @@ async function loadPage(reduce: boolean) {
     settings: { enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true },
   });
   // The simulated browser has no layout, and the planets wait for the heading to have a size.
-  for (const size of ["clientWidth", "clientHeight"]) {
-    Object.defineProperty(window.HTMLElement.prototype, size, { get: () => 300 });
-  }
+  Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => headingSize });
+  Object.defineProperty(window.HTMLElement.prototype, "clientHeight", { get: () => headingSize / 2 });
   Object.assign(window, {
     matchMedia: (query: string) => ({
       get matches() {
@@ -51,6 +54,18 @@ async function loadPage(reduce: boolean) {
     setInterval: (run: () => void, delay = 0) => (timers.set(++id, { at: now + delay, run, every: delay }), id),
     clearInterval: (timer: number) => timers.delete(timer),
     performance: { now: () => now },
+    ResizeObserver: class {
+      targets = new Set<unknown>();
+      constructor(callback: (entries: { target: unknown }[]) => void) {
+        resizeObservers.add(() => callback([...this.targets].map(target => ({ target }))));
+      }
+      observe(target: unknown) {
+        this.targets.add(target);
+      }
+      unobserve(target: unknown) {
+        this.targets.delete(target);
+      }
+    },
   });
   window.document.write(html.replace(/<script type="module"[^>]*><\/script>/, ""));
   window.eval(`(() => {${script}\n})()`);
@@ -115,4 +130,19 @@ test("without it they move, and changing the setting stops and restarts them", a
   expectStill();
   setReducedMotion(false);
   expectMoving();
+});
+
+test("the orbits follow the heading when its size changes after load", async () => {
+  await loadPage(true);
+  const orbits = () => [...window.document.querySelectorAll(".orbit")].map(orbit => Number(orbit.getAttribute("r")));
+  const position = () => window.document.querySelector(".orbit")!.closest("svg")!.getAttribute("style");
+  expect(orbits()).toEqual([180, 220, 260, 300]);
+  expect(position()).toContain("left: -250px; top: -225px");
+
+  headingSize = 500;
+  for (const notify of resizeObservers) notify();
+  await Bun.sleep(0); // Svelte updates in a microtask.
+  expect(orbits()).toEqual([280, 320, 360, 400]);
+  expect(position()).toContain("left: -150px; top: -175px");
+  expectStill();
 });

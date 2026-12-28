@@ -26,11 +26,16 @@ function serveAssets(request: Request): Response {
 async function launchBrowser(): Promise<Browser> {
   try {
     return await chromium.launch();
-  } catch {
+  } catch (chromiumError) {
     try {
       return await chromium.launch({ channel: "chrome" });
-    } catch {
-      throw new Error("No browser found. Run `bunx playwright-core install chromium`.");
+    } catch (chromeError) {
+      const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
+      throw new Error(
+        `Could not start a browser.\n\nPlaywright's Chromium: ${reason(chromiumError)}\n\n` +
+          `Installed Chrome: ${reason(chromeError)}\n\n` +
+          "If neither is installed, run `bunx playwright-core install chromium`.",
+      );
     }
   }
 }
