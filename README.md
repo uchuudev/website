@@ -54,7 +54,7 @@ bun run compare
 ```
 
 It writes local, live and difference screenshots to `.compare/` (gitignored) and
-prints how many pixels differ. It needs a browser: if none is found, run
+prints how many pixels differ. It needs a browser: if none is installed, run
 `bunx playwright-core install chromium`.
 
 `tests/worker.test.ts` calls the fetch handler in `src/worker.ts` with a fake
